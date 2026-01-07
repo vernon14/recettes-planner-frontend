@@ -24,7 +24,7 @@ if (!supa) console.error("Supabase JS non chargé. Vérifie index.html: supabase
 // ===== APP CONFIG =====
 const LS_RECIPES = "rp_recipes_v1";
 const LS_PLANNING = "rp_planning_v1";
-const IMPORT_API_URL = "http://localhost:3000/api/import";
+const IMPORT_API_URL = "https://recettes-planner-backend.onrender.com/api/import";
 
 /** @typedef {{id:string,title:string,time:string,category:string,imageUrl:string,ingredients:string[],steps:string[],sourceUrl:string,createdAt:number,updatedAt:number}} Recipe */
 /** @typedef {{weekKey:string, slots: Record<string, {lunch:string|null, dinner:string|null}>}} Planning */
