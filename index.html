@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Recettes Planner</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    
+    <div class="topbar__inner">
+      <div class="topbar__row">
+        <div class="brand">
+          <div class="brand__logo" aria-hidden="true">
+            <!-- Logo "Recette Planner" (SVG) -->
+            <svg viewBox="0 0 64 64" width="26" height="26" role="img" aria-label="Logo Recette Planner">
+              <defs>
+                <linearGradient id="rpG" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="currentColor" stop-opacity="0.95"/>
+                  <stop offset="1" stop-color="currentColor" stop-opacity="0.65"/>
+                </linearGradient>
+              </defs>
+              <!-- cloche -->
+              <path d="M16 30c0-9 7-16 16-16s16 7 16 16v2c3 1 5 4 5 7v3H11v-3c0-3 2-6 5-7v-2z" fill="url(#rpG)"/>
+              <path d="M10 46h44c0 6-5 10-11 10H21c-6 0-11-4-11-10z" fill="url(#rpG)" opacity="0.9"/>
+              <!-- poignée -->
+              <circle cx="32" cy="12" r="4" fill="currentColor" opacity="0.85"/>
+              <!-- feuille -->
+              <path d="M45 21c4 1 7 5 6 10-6 1-10-2-11-6 2-2 3-3 5-4z" fill="currentColor" opacity="0.45"/>
+            </svg>
+          </div>
+          <div class="brand__text">
+            <div class="brand__title">Recettes Planner</div>
+            <div class="brand__subtitle">Planifie • Cuisine • Régale</div>
+          </div>
+        </div>
+
+        <div class="authbar" aria-label="Connexion">
+          <button class="btn btn--ghost" id="btn-login-google" type="button">
+            Se connecter
+          </button>
+
+          <button class="btn btn--ghost hidden" id="btn-logout" type="button">
+            Se déconnecter
+          </button>
+
+          <div id="auth-status" class="muted small">
+            Non connecté
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <nav class="tabs" role="tablist" aria-label="Navigation">
+      <button class="tab is-active" data-tab="planning" role="tab" aria-selected="true">🗓️ Planning</button>
+      <button class="tab" data-tab="recipes" role="tab" aria-selected="false">🍽️ Recettes</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- PLANNING -->
+    <section id="tab-planning" class="view is-active" aria-label="Planning">
+      <div class="view__header">
+        <h2>Planning de la semaine <span id="week-label" class="week-label"></span></h2>
+        <div class="muted">Clique sur “Choisir une recette” pour remplir Midi/Soir.</div>
+</div>
+
+      <div id="planning-grid" class="planning-grid"></div>
+
+      <div class="planning-footer">
+        <button class="btn btn--ghost" id="btn-export-ics" type="button">📅 Exporter (ICS)</button>
+      </div>
+    </section>
+
+    <!-- RECIPES -->
+    <section id="tab-recipes" class="view" aria-label="Recettes">
+      <div class="view__header">
+        <h2>Bibliothèque de recettes</h2>
+
+        <div class="toolbar">
+          <div class="search">
+            <input id="search-input" type="search" placeholder="Je cherche une recette…" />
+          </div>
+          <div class="toolbar__actions">
+            <button class="btn" id="btn-add-recipe">➕ Ajouter</button>
+            <button class="btn btn--ghost" id="btn-import">🌐 Importer un lien</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="recipes-list" class="recipes-list"></div>
+    </section>
+  </main>
+
+  <!-- MODAL OVERLAY -->
+  <div id="modal-overlay" class="overlay hidden" aria-hidden="true"></div>
+
+  <!-- MODAL: Recipe Form -->
+  <div id="modal-recipe-form" class="modal hidden" role="dialog" aria-modal="true" aria-label="Recette">
+    <div class="modal__header">
+      <h3 id="recipe-form-title">Ajouter une recette</h3>
+      <button class="icon-btn" data-close="recipe-form" aria-label="Fermer">✕</button>
+    </div>
+
+    <div class="modal__body">
+      <div class="form-grid">
+        <label class="field">
+          <span>Titre *</span>
+          <input id="rf-title" type="text" placeholder="Ex: Poulet basquaise" />
+        </label>
+
+        <label class="field">
+          <span>Temps</span>
+          <input id="rf-time" type="text" placeholder="Ex: 35 min" />
+        </label>
+
+        <label class="field">
+          <span>Catégorie</span>
+          <select id="rf-category">
+            <option value="Plat">Plat</option>
+            <option value="Entrée">Entrée</option>
+            <option value="Dessert">Dessert</option>
+            <option value="Snack">Snack</option>
+            <option value="Autre">Autre</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Image (URL)</span>
+          <input id="rf-image" type="url" placeholder="https://…" />
+        </label>
+
+        <label class="field field--full">
+          <span>Ingrédients (1 par ligne)</span>
+          <textarea id="rf-ingredients" rows="6" placeholder="- 1 oignon&#10;- 2 tomates&#10;- …"></textarea>
+        </label>
+
+        <label class="field field--full">
+          <span>Étapes (1 par ligne)</span>
+          <textarea id="rf-steps" rows="7" placeholder="1) Préchauffer…&#10;2) Couper…"></textarea>
+        </label>
+
+        <label class="field field--full">
+          <span>Source (URL, optionnel)</span>
+          <input id="rf-sourceUrl" type="url" placeholder="https://www.marmiton.org/…" />
+        </label>
+      </div>
+    </div>
+
+    <div class="modal__footer">
+      <button class="btn btn--ghost" data-close="recipe-form">Annuler</button>
+      <button class="btn" id="btn-save-recipe">💾 Enregistrer</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Recipe Detail -->
+  <div id="modal-recipe-detail" class="modal hidden" role="dialog" aria-modal="true" aria-label="Détails recette">
+    <div class="modal__header">
+      <h3 id="rd-title">Recette</h3>
+      <button class="icon-btn" data-close="recipe-detail" aria-label="Fermer">✕</button>
+    </div>
+
+    <div class="modal__body">
+      <div class="recipe-hero">
+        <div id="rd-image" class="recipe-hero__img" aria-hidden="true"></div>
+        <div class="recipe-hero__meta">
+          <div class="pill" id="rd-category">Plat</div>
+          <div class="pill pill--soft" id="rd-time">—</div>
+          <a id="rd-source" class="link hidden" target="_blank" rel="noreferrer">Voir la source</a>
+        </div>
+      </div>
+
+      <div class="split">
+        <div>
+          <h4>Ingrédients</h4>
+          <ul id="rd-ingredients" class="list"></ul>
+        </div>
+        <div>
+          <h4>Étapes</h4>
+          <ol id="rd-steps" class="list"></ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal__footer modal__footer--space">
+      <button class="btn btn--ghost" id="btn-delete-recipe">🗑️ Supprimer</button>
+      <div class="modal__footer-right">
+        <button class="btn btn--ghost" id="btn-edit-recipe">✏️ Modifier</button>
+        <button class="btn" id="btn-add-to-planning">➕ Ajouter au planning</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Pick recipe for planning slot -->
+  <div id="modal-pick-recipe" class="modal hidden" role="dialog" aria-modal="true" aria-label="Choisir une recette">
+    <div class="modal__header">
+      <h3 id="pick-title">Choisir une recette</h3>
+      <button class="icon-btn" data-close="pick-recipe" aria-label="Fermer">✕</button>
+    </div>
+
+    <div class="modal__body">
+      <div class="toolbar toolbar--compact">
+        <div class="search">
+          <input id="pick-search" type="search" placeholder="Rechercher…" />
+        </div>
+        <button class="btn btn--ghost" id="btn-clear-slot">✕ Vider</button>
+      </div>
+
+      <div id="pick-list" class="pick-list"></div>
+      <div class="muted small">Astuce : ajoute des recettes dans l’onglet Recettes si la liste est vide.</div>
+    </div>
+
+    <div class="modal__footer">
+      <button class="btn btn--ghost" data-close="pick-recipe">Fermer</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Import (visual only, simple) -->
+  <div id="modal-import" class="modal hidden" role="dialog" aria-modal="true" aria-label="Importer une recette">
+    <div class="modal__header">
+      <h3>Importer une recette</h3>
+      <button class="icon-btn" data-close="import" aria-label="Fermer">✕</button>
+    </div>
+
+    <div class="modal__body">
+      <div class="muted">
+        Pour l’instant, cet écran est le flux “visuel”.  
+        L’import automatique Marmiton demandera ensuite un petit backend (on le fera après).
+      </div>
+
+      <label class="field field--full" style="margin-top:12px;">
+        <span>URL de la recette</span>
+        <input id="import-url" type="url" placeholder="https://www.marmiton.org/…" />
+      </label>
+
+      <div class="import-actions">
+        <button class="btn" id="btn-import-create">Créer une fiche à partir du lien</button>
+      </div>
+
+      <div class="muted small">
+        Clique “Créer…” : ça ouvrira le formulaire avec “Source” pré-remplie, puis tu colles ingrédients/étapes.
+      </div>
+    </div>
+
+    <div class="modal__footer">
+      <button class="btn btn--ghost" data-close="import">Fermer</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
